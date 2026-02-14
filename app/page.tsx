@@ -1,65 +1,109 @@
-import Image from "next/image";
+"use client";
+
+import { useRef } from "react";
+import { useScroll } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import ZondaScrollCanvas from "@/components/ZondaScrollCanvas";
+import ZondaExperience from "@/components/ZondaExperience";
+import { carData } from "@/data/carData";
 
 export default function Home() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <main className="bg-pagani-black min-h-screen text-white overflow-x-hidden selection:bg-pagani-gold selection:text-black">
+      <Navbar />
+
+      {/* SCROLL CONTAINER (500vh) */}
+      <section ref={containerRef} className="h-[500vh] relative">
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          {/* BACKGROUND CANVAS */}
+          <div className="absolute inset-0 z-0">
+            <ZondaScrollCanvas
+              scrollYProgress={scrollYProgress}
+              totalFrames={carData.totalFrames}
+              imageFolderPath={carData.imagesPath}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+
+          {/* HUD OVERLAY */}
+          <ZondaExperience scrollYProgress={scrollYProgress} />
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* ADDITIONAL CONTENT SECTIONS */}
+      <div className="relative z-20 bg-pagani-black border-t border-white/10">
+        <SpecsGrid />
+        <Features />
+        <Footer />
+      </div>
+    </main>
+  );
+}
+
+// Sub-components to keep everything in one file as per "STRICT" order interpretation 
+// (or rather to avoid creating files not requested in the strict list)
+
+function SpecsGrid() {
+  const specs = [
+    { label: "Engine V12", value: "6.0L" },
+    { label: "Power", value: "730 HP" },
+    { label: "Torque", value: "1000 Nm" },
+    { label: "Weight", value: "1350 kg" },
+  ];
+
+  return (
+    <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+      <h3 className="font-orbitron text-2xl md:text-4xl uppercase mb-12 text-center text-pagani-gold">
+        Technical Specifications
+      </h3>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        {specs.map((spec) => (
+          <div key={spec.label} className="flex flex-col items-center text-center p-8 border border-white/10 hover:border-pagani-gold/50 transition-colors duration-300">
+            <span className="text-gray-400 font-rajdhani uppercase tracking-widest text-sm mb-2">{spec.label}</span>
+            <span className="font-orbitron text-3xl font-bold">{spec.value}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Features() {
+  const features = [
+    { title: "Active Aero", desc: "Four independent flaps optimized for maximum downforce." },
+    { title: "Carbo-Titanium", desc: "Monocoque chassis combining strength and lightness." },
+    { title: "Interior", desc: "A symphony of aluminum, leather, and visible carbon fiber." },
+  ];
+
+  return (
+    <section className="py-24 bg-[#151515]">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="grid md:grid-cols-3 gap-12">
+          {features.map((f, i) => (
+            <div key={i} className="space-y-4">
+              <div className="w-12 h-1 bg-pagani-gold mb-6" />
+              <h4 className="font-orbitron text-xl uppercase">{f.title}</h4>
+              <p className="font-rajdhani text-gray-400 leading-relaxed text-lg">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="py-12 border-t border-white/10 bg-black text-center">
+      <h2 className="font-orbitron text-2xl uppercase tracking-widest mb-4">Pagani Automobili</h2>
+      <p className="font-rajdhani text-gray-500 text-sm">
+        © {new Date().getFullYear()} Pagani. All rights reserved. unofficial showcase.
+      </p>
+    </footer>
   );
 }
